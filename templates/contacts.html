@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Contatos{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Contatos</h1>
+  <a href="/contatos.csv" class="btn">Exportar CSV</a>
+</header>
+<form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="Buscar por usuário ou e-mail"><button class="btn">Buscar</button></form>
+<div class="card">
+<table>
+  <thead><tr><th>Usuário</th><th>E-mail</th><th>Origem</th><th>Interações</th><th>Último contato</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{% if r.username %}@{{ r.username }}{% else %}<span class="muted">{{ r.ig_user_id }}</span>{% endif %}</td>
+      <td>{{ r.email or '—' }}</td>
+      <td class="muted">{{ r.source or '—' }}</td>
+      <td>{{ r.interactions }}</td>
+      <td class="muted">{{ r.last_seen|hora }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Nenhum contato ainda.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

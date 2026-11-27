@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <form method="post" action="/login" class="card login">
+    <div class="brand big"><span class="dot"></span>Direto</div>
+    <p class="muted">Automações de Instagram — uso pessoal</p>
+    {% if flash %}<div class="flash {{ flash.kind }}">{{ flash.text }}</div>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Usuário<input name="usuario" autocomplete="username" required></label>
+    <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary full">Entrar</button>
+  </form>
+</div>
+{% endblock %}

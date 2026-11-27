@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Visão geral{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Visão geral</h1>
+  <a href="/automacoes/nova" class="btn primary">+ Nova automação</a>
+</header>
+
+{% if not token_ok and not dry_run %}
+<div class="flash erro">Instagram ainda não conectado. <a href="/config">Conectar agora</a>.</div>
+{% endif %}
+
+<section class="stats">
+  <div class="stat"><span>DMs enviadas (24h)</span><b>{{ stats.dms_24h }}</b></div>
+  <div class="stat"><span>Respostas públicas (24h)</span><b>{{ stats.public_24h }}</b></div>
+  <div class="stat"><span>Na fila</span><b>{{ stats.pending }}</b></div>
+  <div class="stat"><span>Cliques nos links</span><b>{{ stats.clicks }}</b></div>
+  <div class="stat"><span>Contatos</span><b>{{ stats.contacts }}</b></div>
+  <div class="stat"><span>E-mails coletados</span><b>{{ stats.emails }}</b></div>
+</section>
+
+<section class="card">
+  <h2>Capacidade da última hora</h2>
+  <p class="muted">Respostas privadas a comentários: {{ stats.pr_hour }} de {{ stats.pr_limit }} por hora
+    {% if stats.paused %}<span class="tag warn">pausado pela Meta — retoma sozinho</span>{% endif %}
+    {% if stats.failed_24h %}<span class="tag erro">{{ stats.failed_24h }} falha(s) em 24h</span>{% endif %}
+  </p>
+  <progress max="{{ stats.pr_limit }}" value="{{ stats.pr_hour }}"></progress>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Automações</h2>
+    {% for a in autos[:8] %}
+      <a class="row" href="/automacoes/{{ a.id }}">
+        <span><i class="status {{ 'on' if a.active }}"></i>{{ a.name }}</span>
+        <span class="muted">{{ a.sent_count }} entregas · {{ a.link_clicks }} cliques</span>
+      </a>
+    {% else %}
+      <p class="muted">Nenhuma automação ainda.</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Atividade recente</h2>
+    {% for l in recent %}
+      <div class="log {{ l.level }}"><time>{{ l.created_at|hora }}</time>{{ l.message }}</div>
+    {% else %}
+      <p class="muted">Sem atividade.</p>
+    {% endfor %}
+  </section>
+</div>
+
+{% if dry_run %}
+<section class="card">
+  <h2>Simular evento (modo teste)</h2>
+  <p class="muted">Finja que alguém comentou ou mandou uma mensagem e veja o fluxo em Atividade.</p>
+  <form method="post" action="/teste/simular" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="tipo"><option value="comment">Comentário</option><option value="message">Mensagem no Direct</option></select>
+    <input name="usuario" placeholder="usuário (ex.: maria)" value="maria">
+    <input name="texto" placeholder="texto (ex.: QUERO)" value="quero">
+    <input name="media_id" placeholder="ID da publicação (opcional)">
+    <input name="payload" placeholder="payload do botão (opcional)">
+    <button class="btn">Simular</button>
+  </form>
+  <p class="muted small">Se a automação é de uma publicação específica, cole o mesmo ID dela no campo “ID da publicação”.
+    Sem Instagram conectado, use qualquer texto como ID (ex.: <code>post_teste</code>) na automação e aqui.</p>
+  <p class="muted small">Dica: depois do comentário, simule uma mensagem do mesmo usuário (ex.: “ok”) para avançar o fluxo.</p>
+</section>
+{% endif %}
+{% endblock %}

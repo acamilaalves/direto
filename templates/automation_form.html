@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if a.id else 'Nova' }} automação{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>{{ 'Editar' if a.id else 'Nova' }} automação ·
+    {{ {'comment':'Comentário → DM','story':'Resposta ao Story','dm':'Palavra-chave no Direct'}[a.type] }}</h1>
+</header>
+
+<form method="post" action="/automacoes/salvar" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="id" value="{{ a.id or '' }}">
+  <input type="hidden" name="type" value="{{ a.type }}">
+
+  <section class="card">
+    <h2>1. Gatilho</h2>
+    <label>Nome interno<input name="name" value="{{ a.name }}" maxlength="80" placeholder="Ex.: PDF Pequenos Discípulos" required></label>
+
+    {% if a.type == 'comment' %}
+    <label>Em quais publicações?
+      <select name="media_scope" id="media_scope">
+        <option value="all" {{ 'selected' if a.media_scope=='all' }}>Todas (atuais e futuras) — recomendado para posts impulsionados</option>
+        <option value="specific" {{ 'selected' if a.media_scope=='specific' }}>Uma publicação específica</option>
+        <option value="next" {{ 'selected' if a.media_scope=='next' }}>A próxima publicação que eu fizer</option>
+      </select>
+    </label>
+    <div id="media_box" class="{{ '' if a.media_scope=='specific' else 'hidden' }}">
+      {% if media %}
+      <div class="media-grid">
+        {% for m in media %}
+        <label class="media">
+          <input type="radio" name="media_id" value="{{ m.id }}" {{ 'checked' if a.media_id==m.id }}>
+          <img src="{{ m.thumbnail_url or m.media_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+          <span>{{ (m.caption or 'sem legenda')[:60] }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted small">Para escolher pela miniatura, conecte o Instagram em <a href="/config">Configurações</a>.
+        Enquanto isso, no modo teste, use qualquer texto como ID (ex.: <code>post_teste</code>).</p>
+      <label>ID da publicação<input name="media_id" value="{{ a.media_id or '' }}" placeholder="ex.: post_teste"></label>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <label>Como identificar
+      <select name="match_mode">
+        <option value="contains" {{ 'selected' if a.match_mode=='contains' }}>Contém a palavra-chave</option>
+        <option value="exact" {{ 'selected' if a.match_mode=='exact' }}>Exatamente a palavra-chave</option>
+        <option value="any" {{ 'selected' if a.match_mode=='any' }}>Qualquer {{ 'comentário' if a.type=='comment' else 'mensagem/reação' }}</option>
+      </select>
+    </label>
+    <label>Palavras-chave <small>(separadas por vírgula, até 20 — acentos e maiúsculas são ignorados)</small>
+      <input name="keywords" value="{{ a.keywords|join(', ') }}" placeholder="quero, pdf, eu quero"></label>
+  </section>
+
+  {% if a.type == 'comment' %}
+  <section class="card">
+    <h2>2. Resposta pública no comentário <small>(opcional)</small></h2>
+    <p class="muted">Uma por linha, até 5. O sistema sorteia uma a cada comentário, para não parecer robô. Use {usuario} para mencionar a pessoa.</p>
+    <textarea name="public_replies" rows="4" placeholder="Te enviei no Direct! 💌&#10;Acabei de mandar, confere lá {usuario} 😊">{{ a.public_replies|join('\n') }}</textarea>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ '3' if a.type=='comment' else '2' }}. Etapas antes do link</h2>
+    <label class="check"><input type="checkbox" name="opening_enabled" {{ 'checked' if a.opening_enabled }}>
+      Mensagem de abertura com botão <small>(recomendado: aumenta a entrega e libera as próximas etapas)</small></label>
+    <div class="sub">
+      <textarea name="opening_text" rows="2">{{ a.opening_text }}</textarea>
+      <label>Texto do botão (até 20 caracteres)<input name="opening_button" value="{{ a.opening_button }}" maxlength="20"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="follow_gate" {{ 'checked' if a.follow_gate }}>
+      Pedir para seguir o perfil antes do link</label>
+    <div class="sub"><textarea name="follow_text" rows="2">{{ a.follow_text }}</textarea></div>
+    <label class="check"><input type="checkbox" name="email_gate" {{ 'checked' if a.email_gate }}>
+      Pedir e-mail antes do link</label>
+    <div class="sub"><textarea name="email_text" rows="2">{{ a.email_text }}</textarea></div>
+    {% if a.type == 'comment' %}<p class="muted small">Regra da Meta: por comentário só é possível enviar 1 mensagem. Para seguir/e-mail funcionarem, deixe a abertura ligada ou a pessoa precisará responder primeiro.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ '4' if a.type=='comment' else '3' }}. Mensagem final</h2>
+    <label>Link de destino (opcional, será rastreado)<input name="link_url" value="{{ a.link_url }}" placeholder="https://..."></label>
+    <p class="muted">Use [LINK] onde o link deve aparecer. Para variações, separe com uma linha contendo apenas <code>---</code>.</p>
+    <textarea name="dm_variations" rows="6">{{ a.dm_variations|join('\n---\n') }}</textarea>
+    <label>Não repetir para a mesma pessoa por (horas)
+      <input name="cooldown_hours" type="number" min="0" max="8760" value="{{ a.cooldown_hours }}"></label>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary">Salvar automação</button>
+    <a href="/automacoes" class="btn">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

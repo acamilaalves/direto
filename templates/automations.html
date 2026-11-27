@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Automações{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Automações</h1>
+  <div class="actions">
+    <a href="/automacoes/nova?tipo=comment" class="btn primary">+ Comentário → DM</a>
+    <a href="/automacoes/nova?tipo=story" class="btn">+ Resposta ao Story</a>
+    <a href="/automacoes/nova?tipo=dm" class="btn">+ Palavra-chave no DM</a>
+  </div>
+</header>
+
+<div class="card">
+<table>
+  <thead><tr><th>Nome</th><th>Tipo</th><th>Gatilho</th><th>Entregas</th><th>Cliques</th><th></th></tr></thead>
+  <tbody>
+  {% for a in autos %}
+    <tr>
+      <td><i class="status {{ 'on' if a.active }}"></i><a href="/automacoes/{{ a.id }}">{{ a.name }}</a></td>
+      <td>{{ {'comment':'Comentário','story':'Story','dm':'Direct'}[a.type] }}</td>
+      <td class="muted">
+        {% if a.match_mode == 'any' %}qualquer mensagem{% else %}{{ a.keywords|join(', ') }}{% endif %}
+        {% if a.type == 'comment' %}· {{ {'all':'todas as publicações','specific':'publicação específica','next':'próxima publicação'}[a.media_scope] }}{% endif %}
+      </td>
+      <td>{{ a.sent_count }}</td>
+      <td>{{ a.link_clicks }}</td>
+      <td class="right">
+        <form method="post" action="/automacoes/{{ a.id }}/alternar" class="mini">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small">{{ 'Pausar' if a.active else 'Ativar' }}</button>
+        </form>
+        {% if a.type == 'comment' and a.media_id %}
+        <form method="post" action="/automacoes/{{ a.id }}/reprocessar" class="mini" data-confirm="Responder comentários dos últimos 7 dias que ainda não foram atendidos?">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small" title="Responde quem já comentou antes da automação existir">Reprocessar antigos</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/automacoes/{{ a.id }}/excluir" class="mini" data-confirm="Excluir esta automação?">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small danger">Excluir</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Nenhuma automação. Comece por “Comentário → DM”.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

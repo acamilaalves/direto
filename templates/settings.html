@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<header class="head"><h1>Configurações</h1></header>
+
+<section class="card">
+  <h2>1. Conexão com o Instagram</h2>
+  <p>Status: {% if token_ok %}<span class="tag sent">token salvo (criptografado)</span>
+     {% if username %} conectado como <b>@{{ username }}</b>{% endif %}
+     {% if token_saved %}<span class="muted"> · salvo em {{ token_saved|hora }}, renovação automática a cada 30 dias</span>{% endif %}
+     {% else %}<span class="tag failed">não conectado</span>{% endif %}</p>
+  <form method="post" action="/config/token" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="token" type="password" placeholder="Cole aqui o token de acesso de longa duração" autocomplete="off" required>
+    <button class="btn primary">Salvar token</button>
+  </form>
+  <div class="actions">
+    <form method="post" action="/config/testar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Testar conexão</button></form>
+    <form method="post" action="/config/inscrever"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Inscrever conta nos webhooks</button></form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. Dados para o painel da Meta</h2>
+  <dl class="kv">
+    <dt>URL de callback</dt><dd><code>{{ webhook_url }}</code></dd>
+    <dt>Token de verificação</dt><dd>o valor de <code>WEBHOOK_VERIFY_TOKEN</code> do seu .env</dd>
+    <dt>Campos a assinar</dt><dd><code>comments</code>, <code>messages</code>, <code>messaging_postbacks</code></dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>3. Limites de envio</h2>
+  <dl class="kv">
+    <dt>Respostas privadas / hora</dt><dd>{{ s.PRIVATE_REPLIES_PER_HOUR }} <span class="muted">(limite oficial da Meta: 750)</span></dd>
+    <dt>Respostas públicas / hora</dt><dd>{{ s.PUBLIC_REPLIES_PER_HOUR }}</dd>
+    <dt>Intervalo mínimo entre chamadas</dt><dd>{{ s.MIN_INTERVAL_MS }} ms</dd>
+    <dt>Versão da API</dt><dd>{{ s.GRAPH_VERSION }}</dd>
+  </dl>
+  <p class="muted small">Altere no arquivo .env e reinicie. Não existe limite mensal: o único teto é o da Meta.</p>
+</section>
+{% endblock %}

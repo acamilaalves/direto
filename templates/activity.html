@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Atividade{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Atividade</h1>
+  <form method="post" action="/atividade/reenviar-falhas">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn">Reenviar falhas</button>
+  </form>
+</header>
+<div class="grid2">
+  <section class="card">
+    <h2>Envios</h2>
+    <table>
+      <thead><tr><th>Quando</th><th>Tipo</th><th>Automação</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for j in jobs %}
+        <tr title="{{ j.last_error or '' }}">
+          <td class="muted">{{ j.created_at|hora }}</td>
+          <td>{{ {'private_reply':'1ª DM','dm':'DM','public_reply':'Resposta pública'}[j.kind] }}</td>
+          <td>{{ j.auto or '—' }}</td>
+          <td><span class="tag {{ j.status }}">{{ {'pending':'na fila','sent':'enviado','failed':'falhou'}[j.status] }}</span>
+            {% if j.last_error %}<div class="muted small">{{ j.last_error[:90] }}</div>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">Nada enviado ainda.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Registro</h2>
+    {% for l in logs %}
+      <div class="log {{ l.level }}"><time>{{ l.created_at|hora }}</time>{{ l.message }}</div>
+    {% else %}
+      <p class="muted">Sem registros.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

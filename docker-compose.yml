@@ -1,0 +1,11 @@
+services:
+  direto:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/direto.db
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"   # só acessível pela própria máquina; o túnel/HTTPS fica na frente
